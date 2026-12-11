@@ -4230,7 +4230,7 @@ function renderGerNovedades(rowsV, ventTxt, curMk){
   const C = {};
   let conNov = 0;
   rowsV.forEach(r => {
-    const textos = (r.tareas || r.tarea1 || '').split(' | ').map(x => x.trim()).filter(Boolean);
+    const textos = String(r.tareas || r.tarea1 || '').split(' | ').map(x => x.trim()).filter(Boolean);
     const cats = new Set(textos.map(novCategoria).filter(Boolean));
     if(cats.size) conNov++;
     const mk = r.fApertura.slice(0,7);
@@ -4327,7 +4327,7 @@ function fidLeerArchivo(file){
     frecuente de nuestra base para esos caracteres. */
 function fidMapaVds(){
   const m = {};
-  RAW.forEach(r => { const ch = (r.chasis||'').toUpperCase(); if(ch.length !== 17) return;
+  RAW.forEach(r => { const ch = String(r.chasis ?? '').trim().toUpperCase(); if(ch.length !== 17) return;
     const f = gerInfo(r).familia; if(f === 'Otros' || f === '(Sin modelo)') return;
     const k = ch.slice(3,8); (m[k] = m[k] || {})[f] = (m[k][f]||0) + 1; });
   const res = {}; Object.entries(m).forEach(([k,c]) => res[k] = Object.entries(c).sort((a,b) => b[1]-a[1])[0][0]);
@@ -4336,7 +4336,7 @@ function fidMapaVds(){
 
 function fidCruzar(){
   const porVin = {};
-  RAW.forEach(r => { const ch = (r.chasis||'').toUpperCase(); if(ch && !/ANULADA/i.test(r.estado||'')) (porVin[ch] = porVin[ch] || []).push(r); });
+  RAW.forEach(r => { const ch = String(r.chasis ?? '').trim().toUpperCase(); if(ch && !/ANULADA/i.test(r.estado||'')) (porVin[ch] = porVin[ch] || []).push(r); });
   const vds = fidMapaVds();
   const hoy = new Date();
   return fidLista.filas.map(f => {
