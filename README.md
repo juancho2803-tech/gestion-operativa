@@ -84,3 +84,15 @@ a cargar el Excel para que esos datos queden guardados en la hoja.
 
 Para que la evolución y la proyección sean reales, el Excel tiene que traer todas las órdenes abiertas en
 los últimos 12 meses calendario. Los meses que vienen incompletos se detectan, se marcan con * y no se usan para proyectar.
+
+En Gerencia también está **Principales trabajos y novedades**: agrupa los textos de las columnas Tarea 1 a 9 (service por km, alineado/balanceo, frenos, polarizado, siniestro, campañas, etc.) y muestra cuántas órdenes tuvo cada uno y su evolución en los últimos 12 meses.
+
+## Sección Fidelidad
+
+Se carga el listado de fábrica (.xlsx o .csv) con los autos que figuran sin service. El tablero detecta solo la columna del VIN y la de fecha de patentamiento, y cruza por chasis con la base del taller:
+
+- **Hicieron el service**: tienen una orden de service programado después del patentamiento. Hay que informarlo a fábrica.
+- **Vinieron sin hacer service**: tuvieron otras órdenes (garantía, accesorios, chapa) pero no el service.
+- **Sin visitas**: no tienen órdenes después del patentamiento.
+
+Hay dos descargas en Excel: la lista para informar a fábrica y la base limpia de pendientes. El listado queda guardado en el navegador hasta que se toca "Quitar listado". Un service hecho antes de la primera fecha de la base no se puede ver.

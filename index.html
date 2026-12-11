@@ -44,6 +44,7 @@
   --mod-garantia: var(--ok);
   --mod-ejecutivo: #C2298A;
   --mod-gerencia: #5E8C1F;
+  --mod-fidelidad: #A1503A;
   /* Tipo de vehículo (paleta categórica validada, 4 primeros slots) */
   --veh-auto:#2a78d6; --veh-suv:#eb6834; --veh-pickup:#1baf7a; --veh-util:#eda100;
   --grid-line: rgba(18,21,31,.035);
@@ -77,6 +78,7 @@
   --mod-accesorios: #FFB454;
   --mod-ejecutivo: #FF6EC7;
   --mod-gerencia: #A3D65C;
+  --mod-fidelidad: #F09A7E;
   --veh-auto:#3987e5; --veh-suv:#d95926; --veh-pickup:#199e70; --veh-util:#c98500;
   --grid-line: rgba(255,255,255,.035);
 }
@@ -330,6 +332,9 @@ details.ger-tabla summary{cursor:pointer;font-size:12px;color:var(--text-dim);ma
 .ger-chip.bad{color:var(--danger);border-color:color-mix(in srgb, var(--danger) 45%, transparent);}
 .ger-btn{background:var(--surface-alt);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
 .ger-btn:hover{border-color:var(--mod-gerencia);}
+.fid-carga{display:flex;align-items:center;flex-wrap:wrap;gap:14px;}
+.fid-upload{cursor:pointer;}
+.fid-descargas{display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px 4px;}
 /* Externa vs Garantía */
 .seg-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
 @media(max-width:800px){.seg-cards{grid-template-columns:1fr;}}
@@ -449,6 +454,10 @@ details.det-panel > summary span.dim{font-weight:500;font-size:12px;color:var(--
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
       <span>Gerencia</span>
     </button>
+    <button class="view-nav-btn" data-view="fidelidad" style="--nav-c:var(--mod-fidelidad)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      <span>Fidelidad</span>
+    </button>
     <button class="view-nav-btn active" data-view="resumen" style="--nav-c:var(--mod-resumen)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 1 9 9"/><path d="M12 7v5l3 2"/></svg>
       <span>Resumen general</span>
@@ -529,7 +538,7 @@ details.det-panel > summary span.dim{font-weight:500;font-size:12px;color:var(--
     <div class="ger-aviso hidden" id="gerAviso"></div>
     <nav class="ger-indice" aria-label="Bloques de la sección">
       <a href="#ger-sec-ingresos">Ingresos</a><a href="#ger-sec-mes">El negocio mes a mes</a><a href="#ger-sec-modelos">Modelos</a>
-      <a href="#ger-sec-motivos">Motivos de visita</a><a href="#ger-sec-clientes">Clientes y fidelización</a><a href="#ger-sec-proy">Proyección</a>
+      <a href="#ger-sec-motivos">Motivos de visita</a><a href="#ger-sec-novedades">Trabajos y novedades</a><a href="#ger-sec-clientes">Clientes y fidelización</a><a href="#ger-sec-proy">Proyección</a>
     </nav>
 
     <div class="status-row cols-4 ger-kpi" id="gerKpis"></div>
@@ -590,6 +599,15 @@ details.det-panel > summary span.dim{font-weight:500;font-size:12px;color:var(--
       <div class="ger-nota" style="padding:0 20px 16px;" id="gerMotivosNota"></div>
     </div>
 
+    <div class="table-panel" style="margin-bottom:26px;" id="ger-sec-novedades">
+      <div class="table-head">
+        <h3>Principales trabajos y novedades de las órdenes</h3>
+        <span class="table-count" id="gerNovCount"></span>
+      </div>
+      <div class="table-scroll" style="max-height:none;"><table class="pivot-table ger-table" id="gerNovTabla"></table></div>
+      <div class="ger-nota" style="padding:0 20px 16px;">Sale de las columnas Tarea 1 a 9. Los textos parecidos se agrupan (por ejemplo, todas las formas de escribir "alineado, balanceo y rotación"); pasá el mouse por un trabajo para ver los textos originales más cargados. No se cuentan bonificaciones, "sin servicios" ni listas de repuestos. Una orden con varios trabajos cuenta en cada uno.</div>
+    </div>
+
     <div class="grid-2">
       <div class="panel">
         <div class="panel-head"><h3>Services por kilometraje</h3></div>
@@ -633,6 +651,66 @@ details.det-panel > summary span.dim{font-weight:500;font-size:12px;color:var(--
       <div class="ger-nota" id="gerProyNota"></div>
     </div>
   </div><!-- /view-gerencia -->
+
+  <div id="view-fidelidad" class="view hidden">
+    <div class="section-intro">
+      <h2><span class="section-icon" style="--sic:var(--mod-fidelidad);--sic-soft:color-mix(in srgb, var(--mod-fidelidad) 16%, transparent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>Fidelidad — services pendientes según fábrica</h2>
+      <p>Cargá el listado de fábrica con los autos que figuran <strong>sin service de mantenimiento</strong>. Se cruza por <strong>chasis (VIN)</strong> con la base del taller para separar los que <strong>sí pasaron a hacer el service</strong> (hay que informarlo a fábrica) de los que siguen pendientes.</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:22px;">
+      <div class="fid-carga">
+        <label class="upload-zone fid-upload" for="fidFileInput">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0-12l-4 4m4-4l4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="fidUploadLabel">Cargar listado de fábrica (.xlsx / .csv)</span>
+        </label>
+        <input type="file" id="fidFileInput" accept=".xlsx,.xls,.csv" hidden>
+        <span class="ger-cobertura" id="fidArchivoInfo">Todavía no se cargó ningún listado.</span>
+        <button type="button" class="ger-btn hidden" id="fidQuitar">Quitar listado</button>
+      </div>
+      <div class="ger-aviso hidden" id="fidAviso" style="margin:14px 0 0;"></div>
+    </div>
+
+    <div id="fidContenido" class="hidden">
+      <div class="status-row cols-4 ger-kpi" id="fidKpis"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Situación por mes de patentamiento</h3></div>
+          <div class="ger-leyenda" id="fidLeyenda"></div>
+          <div class="chart-wrap" style="height:280px;"><canvas id="chartFidMes"></canvas></div>
+          <div class="ger-nota" id="fidMesNota"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Por modelo</h3></div>
+          <div class="table-scroll" style="max-height:330px;"><table class="pivot-table" id="fidModeloTabla"></table></div>
+          <div class="ger-nota">Modelo según nuestra base; si el auto nunca vino, se estima por el código del VIN.</div>
+        </div>
+      </div>
+
+      <div class="table-panel" style="margin-bottom:26px;">
+        <div class="table-head">
+          <h3>Detalle</h3>
+          <div class="pill-selector" id="fidSelector">
+            <button type="button" data-s="informar" class="active">Hicieron el service</button>
+            <button type="button" data-s="vino">Vinieron sin hacer service</button>
+            <button type="button" data-s="pendiente">Sin visitas</button>
+          </div>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="fidSearchBox" placeholder="Buscar por VIN, patente, cliente o modelo...">
+          </div>
+          <span class="table-count" id="fidCount"></span>
+        </div>
+        <div class="fid-descargas">
+          <button type="button" class="ger-btn" id="fidDescInformar">Descargar para informar a fábrica (Excel)</button>
+          <button type="button" class="ger-btn" id="fidDescPendientes">Descargar base limpia de pendientes (Excel)</button>
+        </div>
+        <div class="table-scroll" style="max-height:560px;"><table class="pivot-table" id="fidTabla"></table></div>
+        <div class="ger-nota" style="padding:0 20px 16px;" id="fidNota"></div>
+      </div>
+    </div>
+  </div><!-- /view-fidelidad -->
 
   <div id="view-ejecutivo" class="view hidden">
     <div class="section-intro">
@@ -1744,7 +1822,7 @@ async function loadFromGAS(){
                horaPreRecepcion: normalizeHora(r.horaPreRecepcion), horaRecepcion: normalizeHora(r.horaRecepcion) };
     });
     buildFilterOptions();
-    NS_LIST.forEach(ns => applyFilters(ns));
+    NS_LIST.forEach(ns => applyFilters(ns)); if(currentView === 'fidelidad') renderFidelidad();
     if(data.lastUpdated) lastUpdated.textContent = 'Actualizado ' + data.lastUpdated + ' (Apps Script)';
     if(viejo) updateSyncBadge('off', 'Base cargada, pero ' + MSG_GAS_VIEJO.charAt(0).toLowerCase() + MSG_GAS_VIEJO.slice(1));
     else updateSyncBadge('on', `Sincronizado · ${RAW.length.toLocaleString('es-AR')} órdenes`);
@@ -1810,7 +1888,7 @@ function ingestRows(rows){
     };
   }).filter(r => r.orden);
   buildFilterOptions();
-  NS_LIST.forEach(ns => applyFilters(ns));
+  NS_LIST.forEach(ns => applyFilters(ns)); if(currentView === 'fidelidad') renderFidelidad();
 }
 
 /* ============ FILTROS (multi-select, independientes por vista) ============ */
@@ -2075,9 +2153,10 @@ function renderCurrentView(){
   else if(currentView === 'accesorios'){ renderAccesorios(); }
   else if(currentView === 'garantia'){ renderGarantia(); }
   else if(currentView === 'gerencia'){ renderGerencia(); }
+  else if(currentView === 'fidelidad'){ renderFidelidad(); }
   else { renderEjecutivo(); }
 }
-const VIEW_TITLES = { resumen:'Resumen general', siniestros:'Siniestros — Chapa y Pintura', pedidos:'Pedidos a fábrica', trackeo:'Trackeo', accesorios:'Accesorios', garantia:'Garantía', ejecutivo:'Panorama Ejecutivo', gerencia:'Gerencia' };
+const VIEW_TITLES = { resumen:'Resumen general', siniestros:'Siniestros — Chapa y Pintura', pedidos:'Pedidos a fábrica', trackeo:'Trackeo', accesorios:'Accesorios', garantia:'Garantía', ejecutivo:'Panorama Ejecutivo', gerencia:'Gerencia', fidelidad:'Fidelidad' };
 document.getElementById('viewNav').addEventListener('click', e => {
   const btn = e.target.closest('.view-nav-btn');
   if(!btn) return;
@@ -2091,6 +2170,7 @@ document.getElementById('viewNav').addEventListener('click', e => {
   document.getElementById('view-garantia').classList.toggle('hidden', currentView!=='garantia');
   document.getElementById('view-ejecutivo').classList.toggle('hidden', currentView!=='ejecutivo');
   document.getElementById('view-gerencia').classList.toggle('hidden', currentView!=='gerencia');
+  document.getElementById('view-fidelidad').classList.toggle('hidden', currentView!=='fidelidad');
   document.querySelector('.brand-text span').textContent = VIEW_TITLES[currentView];
   renderCurrentView();
 });
@@ -3612,6 +3692,7 @@ function renderGerencia(){
   renderGerDow(dowProm(84), minISO);
   renderGerTiposModelos(visV, ventTxt);
   renderGerMotivos(rowsV, ventTxt, curMk);
+  renderGerNovedades(rowsV, ventTxt, curMk);
   renderGerKmTiles(rowsV, visV, ventTxt);
   renderGerMesAMes(rows, visitas, { curMk, inc, refISO, minISO });
   renderGerModelosTend(rows, visitas, { curMk, inc });
@@ -4110,6 +4191,291 @@ document.getElementById('gerMotivosTabla').addEventListener('click', e => {
   applyFilters('gerencia');
 });
 
+/* ---------- Gerencia: principales novedades (columnas Tarea 1 a 9) ---------- */
+// Agrupa los textos libres de las tareas en trabajos comparables. Lo que no matchea ninguna regla
+// queda con su texto original. Las líneas administrativas (bonificaciones, "sin servicios", listas de
+// repuestos entre paréntesis, indicaciones de "no rotar") no son un motivo de visita y se ignoran.
+const NOV_IGNORAR = /^SIN SERVICIOS?$|GESTI[OÓ]N DE COMPONENTES|^OPERACIONES STANDAR|BONIFIC|^M\/O\b|^NO (ROTAR|ALINEAR|BALANCEAR)|^NO REALIZAR|^\(|LUBRICACI[OÓ]N|^[.\-\s]*$/;
+const NOV_REGLAS = [
+  [/SERVICIO (?:DE )?(\d{1,3}(?:[.,]?\d{3})+|\d+)\s*KM/, m => `Service ${Number(m[1].replace(/[.,]/g,'')).toLocaleString('es-AR')} km`],
+  [/SERVICIO ANUAL|SERVICIO DE MANTENIMIENTO|SERVICE ANUAL/, () => 'Service anual / mantenimiento'],
+  [/ALINE|BALANCE|ROTACI|ROTAR/, () => 'Alineado, balanceo y rotación'],
+  [/POLARIZ/, () => 'Polarizado'],
+  [/CUBRE ?C[AÁ]RTER|CHAP[OÓ]N|PROTECTOR DE C[AÁ]RTER/, () => 'Cubre cárter'],
+  [/TUERCA|BULON(ES)? DE SEGURIDAD/, () => 'Tuercas antirrobo'],
+  [/C[AÁ]MARA/, () => 'Cámara de retroceso'],
+  [/COBERTOR|TAPA R[IÍ]GIDA|LONA MAR|CUBRE CAJA/, () => 'Cobertor / tapa de caja'],
+  [/BARRA ANTIVUELCO/, () => 'Barra antivuelco'],
+  [/PLATO DE SEGURIDAD|KIT DE SEGURIDAD/, () => 'Kit / plato de seguridad'],
+  [/SINIESTRO/, () => 'Siniestro (chapa y pintura)'],
+  [/CAMPA[ÑN]A|RECALL/, () => 'Campaña de fábrica'],
+  [/DISTRIBUCI/, () => 'Distribución'],
+  [/FRENO|PASTILLA|DISCOS?\b/, () => 'Frenos'],
+  [/BATER[IÍ]A/, () => 'Batería'],
+  [/AIRE ACONDICIONADO|\bA\/A\b|CLIMATIZ/, () => 'Aire acondicionado'],
+  [/RUIDO/, () => 'Ruidos'],
+  [/ACEITE/, () => 'Aceite y filtros'],
+  [/NEUM[AÁ]TIC|CUBIERTA|GOMA/, () => 'Neumáticos'],
+  [/LAVADO/, () => 'Lavado'],
+  [/SCANNER|ESCANE|DIAGN[OÓ]STIC|TESTIGO|CHECK ENGINE/, () => 'Diagnóstico / testigos'],
+];
+function novCategoria(t){
+  if(!t || NOV_IGNORAR.test(t)) return null;
+  for(const [re, f] of NOV_REGLAS){ const m = t.match(re); if(m) return f(m); }
+  const s = t.replace(/[.\-\s]+$/,'').trim();
+  return s.length >= 3 ? s.charAt(0) + s.slice(1).toLowerCase() : null;
+}
+function renderGerNovedades(rowsV, ventTxt, curMk){
+  const meses = Array.from({length:12}, (_,i) => gMesAdd(curMk, -11+i));
+  const C = {};
+  let conNov = 0;
+  rowsV.forEach(r => {
+    const textos = (r.tareas || r.tarea1 || '').split(' | ').map(x => x.trim()).filter(Boolean);
+    const cats = new Set(textos.map(novCategoria).filter(Boolean));
+    if(cats.size) conNov++;
+    const mk = r.fApertura.slice(0,7);
+    cats.forEach(c => { const o = C[c] || (C[c] = { n:0, mes:{}, textos:{}, motivo:{} }); o.n++; o.mes[mk] = (o.mes[mk]||0) + 1;
+      const mv = gerInfo(r).motivo; o.motivo[mv] = (o.motivo[mv]||0) + 1; });
+    textos.forEach(t => { const c = novCategoria(t); if(c && C[c]) C[c].textos[t] = (C[c].textos[t]||0) + 1; });
+  });
+  const lista = Object.entries(C).sort((a,b) => b[1].n - a[1].n).slice(0, 20);
+  document.getElementById('gerNovCount').textContent = `${gNum(conNov)} órdenes con novedades ${ventTxt}`;
+  if(!lista.length){ document.getElementById('gerNovTabla').innerHTML = '<tbody><tr><td style="color:var(--text-dim)">No hay tareas cargadas en las órdenes del período (se completan con la próxima carga del Excel).</td></tr></tbody>'; return; }
+  const max = lista[0][1].n;
+  document.getElementById('gerNovTabla').innerHTML = `<thead><tr><th>#</th><th>Trabajo / novedad</th><th class="num">Órdenes</th><th>% de las órdenes con novedades</th><th title="Órdenes por mes de apertura; la última barra es el mes en curso">Últimos 12 meses</th><th>Principal motivo de visita</th></tr></thead><tbody>` +
+    lista.map(([c, o], i) => {
+      const mx = Math.max(1, ...meses.map(k => o.mes[k]||0));
+      const mini = `<span class="ger-mini" title="${meses.map(k => `${gMesCorto(k)}: ${o.mes[k]||0}`).join(' · ')}">${meses.map(k => `<i class="${k===curMk?'parcial':''}" style="height:${Math.max(2,(o.mes[k]||0)/mx*22)}px"></i>`).join('')}</span>`;
+      const ej = Object.entries(o.textos).sort((a,b) => b[1]-a[1]).slice(0,4).map(([t,n]) => `${t} (${n})`).join('\n');
+      const mot = Object.entries(o.motivo).sort((a,b) => b[1]-a[1])[0];
+      return `<tr><td style="color:var(--text-dim)">${i+1}</td><td title="Textos más cargados:\n${ej.replace(/"/g,'&quot;')}"><b>${c}</b></td><td class="num hcell">${gNum(o.n)}</td>
+        <td><span class="ger-pctbar"><i style="width:${(o.n/max*100).toFixed(1)}%"></i></span>${gNum(o.n/conNov*100,1)}%</td><td>${mini}</td>
+        <td style="color:var(--text-dim)">${mot[0]} (${Math.round(mot[1]/o.n*100)}%)</td></tr>`; }).join('') + '</tbody>';
+}
+
+/* ============ FIDELIDAD: cruce del listado de fábrica (autos sin service) con la base ============ */
+const FID_KEY = 'tablero_fidelidad_lista';
+const FID_EST = {
+  informar:  { lbl:'Hicieron el service', corto:'Informar a fábrica', c:'--ok' },
+  vino:      { lbl:'Vinieron sin hacer service', corto:'Vino sin service', c:'--warn' },
+  pendiente: { lbl:'Sin visitas', corto:'Sin visitas', c:'--danger' },
+};
+let fidLista = null;          // { nombre, cargado, filas:[{vin, fecha, patente}] }
+let fidSel = 'informar';
+let fidRes = [];              // resultado del último cruce
+let chartFidMes = null;
+try { const g = localStorage.getItem(FID_KEY); if(g) fidLista = JSON.parse(g); } catch(e) { fidLista = null; }
+
+const fidNorm = v => (v === null || v === undefined ? '' : String(v)).trim().toUpperCase().replace(/\s+/g, ' ');
+const FID_VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
+function fidFecha(v){
+  if(v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+  if(typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Date.UTC(1899,11,30) + v*86400000); return d.toISOString().slice(0,10); }
+  const s = fidNorm(v);
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; // dd/mm/aaaa
+  return null;
+}
+
+/** Lee el listado de fábrica: detecta la columna del VIN (por nombre o porque trae VINs de 17
+    caracteres), la fecha (patentamiento / dominio / entrega) y, si viene, la patente. */
+function fidLeerArchivo(file){
+  const lbl = document.getElementById('fidUploadLabel');
+  lbl.textContent = 'Procesando...';
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const esCsv = /\.csv$/i.test(file.name);
+      const wb = esCsv
+        ? XLSX.read(new TextDecoder('utf-8').decode(new Uint8Array(e.target.result)), { type:'string', raw:true })
+        : XLSX.read(new Uint8Array(e.target.result), { type:'array', cellDates:true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const filas = XLSX.utils.sheet_to_json(ws, { defval:'', raw:true });
+      if(!filas.length) throw new Error('El archivo no tiene filas.');
+      const cols = Object.keys(filas[0]);
+      const H = c => fidNorm(c).normalize('NFD').replace(/[̀-ͯ]/g,'');
+      const muestra = c => filas.slice(0, 200).map(f => fidNorm(f[c])).filter(Boolean);
+      let cVin = cols.find(c => /VIN|CHASIS|BASTIDOR/.test(H(c)))
+              || cols.find(c => { const m = muestra(c); return m.length && m.filter(v => FID_VIN_RE.test(v)).length / m.length > 0.8; });
+      if(!cVin) throw new Error('No encontré una columna con el VIN / chasis.');
+      const cFecha = cols.find(c => /FECHA/.test(H(c)) && /DOMINIO|PATENT|ENTREGA|VENTA|INSCRIP/.test(H(c)))
+                  || cols.find(c => /FECHA/.test(H(c)));
+      const cPat = cols.find(c => /PATENTE|DOMINIO/.test(H(c)) && !/FECHA/.test(H(c)));
+      const vistos = new Map(); let invalidos = 0;
+      filas.forEach(f => {
+        const vin = fidNorm(f[cVin]).replace(/[^A-Z0-9]/g,'');
+        if(!FID_VIN_RE.test(vin)){ if(vin) invalidos++; return; }
+        const fecha = cFecha ? fidFecha(f[cFecha]) : null;
+        const prev = vistos.get(vin);
+        if(!prev || (fecha && (!prev.fecha || fecha < prev.fecha))) vistos.set(vin, { vin, fecha, patente: cPat ? fidNorm(f[cPat]).replace(/\s/g,'') : '' });
+      });
+      if(!vistos.size) throw new Error('No hay VINs válidos (17 caracteres) en el archivo.');
+      fidLista = { nombre:file.name, cargado:new Date().toISOString(), cVin, cFecha:cFecha||'', duplicados: filas.length - vistos.size - invalidos, invalidos, filas:[...vistos.values()] };
+      try { localStorage.setItem(FID_KEY, JSON.stringify(fidLista)); } catch(err) {}
+      renderFidelidad();
+    }catch(err){
+      alert('No se pudo leer el listado: ' + err.message);
+    }finally{
+      lbl.textContent = 'Cargar listado de fábrica (.xlsx / .csv)';
+      document.getElementById('fidFileInput').value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/** Modelo estimado por VIN: los caracteres 4 a 8 identifican el modelo; se toma el modelo más
+    frecuente de nuestra base para esos caracteres. */
+function fidMapaVds(){
+  const m = {};
+  RAW.forEach(r => { const ch = (r.chasis||'').toUpperCase(); if(ch.length !== 17) return;
+    const f = gerInfo(r).familia; if(f === 'Otros' || f === '(Sin modelo)') return;
+    const k = ch.slice(3,8); (m[k] = m[k] || {})[f] = (m[k][f]||0) + 1; });
+  const res = {}; Object.entries(m).forEach(([k,c]) => res[k] = Object.entries(c).sort((a,b) => b[1]-a[1])[0][0]);
+  return res;
+}
+
+function fidCruzar(){
+  const porVin = {};
+  RAW.forEach(r => { const ch = (r.chasis||'').toUpperCase(); if(ch && !/ANULADA/i.test(r.estado||'')) (porVin[ch] = porVin[ch] || []).push(r); });
+  const vds = fidMapaVds();
+  const hoy = new Date();
+  return fidLista.filas.map(f => {
+    const todas = (porVin[f.vin] || []).slice().sort((a,b) => (a.fApertura||'').localeCompare(b.fApertura||''));
+    const despues = todas.filter(r => r.fApertura && (!f.fecha || r.fApertura >= f.fecha));
+    const servicios = despues.filter(r => gerInfo(r).motivo === 'Service programado');
+    const visitas = despues.filter(r => { const m = gerInfo(r).motivo; return m !== 'Preentrega 0 km' && m !== 'Interna / usados'; });
+    const ref = todas.slice().reverse().find(r => r.cliente && !/MAIPU/i.test(r.cliente)) || todas[todas.length-1];
+    const s = servicios[servicios.length-1], v = visitas[visitas.length-1];
+    const fam = todas.length ? gerInfo(todas[todas.length-1]).familia : null;
+    return {
+      ...f,
+      estado: s ? 'informar' : (v ? 'vino' : 'pendiente'),
+      ord: s || v || null,
+      kmServ: s ? kmService(s) : null,
+      ordenes: despues.length,
+      modelo: (fam && fam !== 'Otros' && fam !== '(Sin modelo)') ? fam : (vds[f.vin.slice(3,8)] ? vds[f.vin.slice(3,8)] + ' (est.)' : 'Sin identificar'),
+      patente: f.patente || (ref && ref.patente && !/SIN DATO/i.test(ref.patente) ? ref.patente : ''),
+      cliente: ref ? ref.cliente : '', dni: ref ? (ref.dni||'') : '',
+      km: Math.max(0, ...todas.map(r => Number(r.km)||0)),
+      meses: f.fecha ? Math.max(0, Math.round((hoy - gD(f.fecha)) / (86400000*30.44))) : null,
+    };
+  });
+}
+
+function renderFidelidad(){
+  const info = document.getElementById('fidArchivoInfo'), aviso = document.getElementById('fidAviso');
+  const cont = document.getElementById('fidContenido');
+  document.getElementById('fidQuitar').classList.toggle('hidden', !fidLista);
+  if(!fidLista){ info.textContent = 'Todavía no se cargó ningún listado.'; cont.classList.add('hidden'); aviso.classList.add('hidden'); return; }
+  info.innerHTML = `<b>${fidLista.nombre}</b> · ${gNum(fidLista.filas.length)} autos · cargado el ${gFecha(fidLista.cargado.slice(0,10))}` +
+    (fidLista.duplicados > 0 ? ` · ${gNum(fidLista.duplicados)} repetidos unificados` : '') + (fidLista.invalidos ? ` · ${gNum(fidLista.invalidos)} sin VIN válido` : '');
+  if(!RAW.length){ aviso.innerHTML = 'Cargá la base del taller para poder hacer el cruce.'; aviso.classList.remove('hidden'); cont.classList.add('hidden'); return; }
+  cont.classList.remove('hidden');
+  fidRes = fidCruzar();
+  const minBase = RAW.reduce((mn,r) => r.fApertura && fechaRazonable(r.fApertura) && r.fApertura < mn ? r.fApertura : mn, '9999');
+  const anteriores = fidLista.filas.filter(f => f.fecha && f.fecha < minBase).length;
+  aviso.innerHTML = `La base del taller tiene órdenes desde el <b>${gFecha(minBase)}</b>. ` +
+    (anteriores ? `Un service hecho antes de esa fecha no se puede ver: ${gNum(anteriores)} autos del listado se patentaron antes, así que conviene revisar los pendientes más viejos en el sistema.` : 'Todo el período del listado está cubierto por la base.') +
+    (!fidLista.cFecha ? ' El listado no trae fecha de patentamiento: se toma cualquier service de la base.' : '');
+  aviso.classList.remove('hidden');
+
+  const n = fidRes.length, cnt = k => fidRes.filter(x => x.estado === k).length;
+  const pct = a => n ? Math.round(a/n*100) + '%' : '—';
+  const cI = cnt('informar'), cV = cnt('vino'), cP = cnt('pendiente');
+  document.getElementById('fidKpis').innerHTML = [
+    { lbl:'Autos en el listado de fábrica', val:gNum(n), sub:'figuran sin service de mantenimiento', c:'--mod-fidelidad' },
+    { lbl:FID_EST.informar.lbl, val:gNum(cI), sub:`${pct(cI)} · hicieron el service en el taller: hay que informarlo a fábrica`, c:FID_EST.informar.c },
+    { lbl:FID_EST.vino.lbl, val:gNum(cV), sub:`${pct(cV)} · vinieron por otro motivo y no hicieron el service`, c:FID_EST.vino.c },
+    { lbl:FID_EST.pendiente.lbl, val:gNum(cP), sub:`${pct(cP)} · no tienen ninguna orden en la base desde el patentamiento`, c:FID_EST.pendiente.c },
+  ].map(k => `<div class="status-card" style="--card-c:var(${k.c});cursor:default;"><div class="status-body">
+      <div class="status-label">${k.lbl}</div><div class="status-value num">${k.val}</div>
+      <div class="status-pct" style="color:var(--text-dim);font-weight:500;">${k.sub}</div></div></div>`).join('');
+
+  // por mes de patentamiento
+  const meses = [...new Set(fidRes.map(x => x.fecha ? x.fecha.slice(0,7) : 'Sin fecha'))].sort();
+  const ds = Object.keys(FID_EST).map(k => ({ label:FID_EST[k].lbl, backgroundColor:cssVar(FID_EST[k].c), borderColor:cssVar('--surface'), borderWidth:1, borderRadius:2, stack:'s',
+    data: meses.map(m => fidRes.filter(x => x.estado === k && (x.fecha ? x.fecha.slice(0,7) : 'Sin fecha') === m).length) }));
+  document.getElementById('fidLeyenda').innerHTML = ds.map(d => `<span><i style="background:${d.backgroundColor}"></i>${d.label}</span>`).join('');
+  if(chartFidMes) chartFidMes.destroy();
+  chartFidMes = new Chart(document.getElementById('chartFidMes'), { type:'bar',
+    data:{ labels: meses.map(m => m === 'Sin fecha' ? m : gMesCorto(m)), datasets: ds },
+    options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => c.raw ? ` ${c.dataset.label}: ${gNum(c.raw)}` : null } } },
+      scales:{ x:{ stacked:true, grid:{display:false}, ticks:{ color:cssVar('--text-dim'), font:{size:10.5} } }, y:{ stacked:true, beginAtZero:true, grid:{color:cssVar('--border')}, ticks:{ color:cssVar('--text-dim'), precision:0 } } } } });
+  const viejos = fidRes.filter(x => x.estado !== 'informar' && x.meses !== null && x.meses >= 12).length;
+  document.getElementById('fidMesNota').textContent = `Patentados hace 12 meses o más y todavía sin service: ${gNum(viejos)}.`;
+
+  // por modelo
+  const pm = {};
+  fidRes.forEach(x => { const o = pm[x.modelo] || (pm[x.modelo] = { n:0, informar:0, vino:0, pendiente:0 }); o.n++; o[x.estado]++; });
+  document.getElementById('fidModeloTabla').innerHTML = `<thead><tr><th>Modelo</th><th class="num">Autos</th><th class="num">Hicieron service</th><th class="num">Vinieron sin service</th><th class="num">Sin visitas</th></tr></thead><tbody>` +
+    Object.entries(pm).sort((a,b) => b[1].n - a[1].n).map(([m,o]) => `<tr><td>${m}</td><td class="num hcell"><b>${gNum(o.n)}</b></td>
+      <td class="num hcell" style="color:var(--ok)">${o.informar || '—'}</td><td class="num hcell">${o.vino || '—'}</td><td class="num hcell">${o.pendiente || '—'}</td></tr>`).join('') + '</tbody>';
+
+  renderFidTabla();
+}
+
+function renderFidTabla(){
+  const q = fidNorm(document.getElementById('fidSearchBox').value);
+  const rows = fidRes.filter(x => x.estado === fidSel && (!q || [x.vin, x.patente, x.cliente, x.modelo].some(v => fidNorm(v).includes(q))))
+    .sort((a,b) => fidSel === 'informar' ? (b.ord.fApertura||'').localeCompare(a.ord.fApertura||'') : (a.fecha||'').localeCompare(b.fecha||''));
+  document.getElementById('fidCount').textContent = `${gNum(rows.length)} auto(s)`;
+  const comun = `<th class="sticky-col">VIN</th><th>Patentamiento</th><th class="num">Meses</th><th>Modelo</th><th>Patente</th><th>Cliente</th>`;
+  let head, fila;
+  if(fidSel === 'informar'){
+    head = comun + '<th>Service hecho</th><th>Orden</th><th>Fecha</th><th class="num">Km</th><th>Asesor</th><th>Estado orden</th>';
+    fila = x => `<td>${x.kmServ ? gNum(x.kmServ) + ' km' : 'Service'}</td><td>${x.ord.orden}</td><td>${gFecha(x.ord.fApertura)}</td><td class="num">${Number(x.ord.km) ? gNum(x.ord.km) : '—'}</td><td>${titleCase(x.ord.asesor)}</td><td>${x.ord.estado}</td>`;
+  } else if(fidSel === 'vino'){
+    head = comun + '<th>Última visita</th><th>Motivo</th><th>Orden</th><th class="num">Km</th><th>Asesor</th>';
+    fila = x => `<td>${gFecha(x.ord.fApertura)}</td><td>${gerInfo(x.ord).motivo}</td><td>${x.ord.orden}</td><td class="num">${Number(x.ord.km) ? gNum(x.ord.km) : '—'}</td><td>${titleCase(x.ord.asesor)}</td>`;
+  } else {
+    head = comun + '<th class="num">Km conocido</th>';
+    fila = x => `<td class="num">${x.km ? gNum(x.km) : '—'}</td>`;
+  }
+  document.getElementById('fidTabla').innerHTML = `<thead><tr>${head}</tr></thead><tbody>` + safeRowsHtml(rows.slice(0, 500), x => `<tr>
+      <td class="sticky-col" style="font-family:'JetBrains Mono',monospace;font-size:12px;">${x.vin}</td><td>${x.fecha ? gFecha(x.fecha) : '—'}</td>
+      <td class="num">${x.meses ?? '—'}</td><td>${x.modelo}</td><td>${x.patente || '—'}</td><td>${x.cliente ? titleCase(x.cliente) : '—'}</td>${fila(x)}</tr>`) + '</tbody>';
+  document.getElementById('fidNota').textContent = {
+    informar:'Tienen al menos una orden de service programado (tarea "SERVICIO xx.000 KM" o mantenimiento) abierta después del patentamiento. Se muestra el último service.',
+    vino:'Tienen órdenes después del patentamiento (garantía, reparación, accesorios, etc.) pero ninguna de service. Son una oportunidad: el cliente ya viene al taller.',
+    pendiente:'No tienen ninguna orden en la base después del patentamiento (no se cuentan preentrega ni internas). Patente y cliente aparecen solo si el auto tuvo alguna orden antes, por ejemplo la preentrega.'
+  }[fidSel] + (rows.length > 500 ? ' Se muestran los primeros 500; la descarga trae todos.' : '');
+}
+
+function fidDescargar(tipo){
+  if(!fidRes.length) return;
+  const base = x => ({ 'VIN': x.vin, 'Fecha patentamiento': x.fecha ? gFecha(x.fecha) : '', 'Meses desde patentamiento': x.meses ?? '', 'Modelo': x.modelo, 'Patente': x.patente, 'Cliente': x.cliente ? titleCase(x.cliente) : '', 'DNI/CUIT': x.dni });
+  let filas, hoja, nombre;
+  if(tipo === 'informar'){
+    filas = fidRes.filter(x => x.estado === 'informar').map(x => ({ ...base(x), 'Service': x.kmServ ? `${x.kmServ} km` : 'Service', 'Nº orden': x.ord.orden, 'Fecha orden': gFecha(x.ord.fApertura), 'Km': Number(x.ord.km)||'', 'Asesor': titleCase(x.ord.asesor), 'Sucursal': x.ord.sucursal, 'Estado orden': x.ord.estado }));
+    hoja = 'Informar a fábrica'; nombre = 'fidelidad_informar_a_fabrica';
+  } else {
+    filas = fidRes.filter(x => x.estado !== 'informar').sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')).map(x => ({ ...base(x), 'Situación': FID_EST[x.estado].corto,
+      'Última visita': x.ord ? gFecha(x.ord.fApertura) : '', 'Motivo última visita': x.ord ? gerInfo(x.ord).motivo : '', 'Nº orden última visita': x.ord ? x.ord.orden : '', 'Km conocido': x.km || '' }));
+    hoja = 'Pendientes'; nombre = 'fidelidad_pendientes';
+  }
+  if(!filas.length){ alert('No hay autos en esta lista.'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), hoja);
+  XLSX.writeFile(wb, `${nombre}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+document.getElementById('fidFileInput').addEventListener('change', e => { if(e.target.files[0]) fidLeerArchivo(e.target.files[0]); });
+document.getElementById('fidQuitar').addEventListener('click', () => {
+  if(!confirm('¿Quitar el listado de fábrica cargado?')) return;
+  fidLista = null; fidRes = []; try { localStorage.removeItem(FID_KEY); } catch(e) {}
+  renderFidelidad();
+});
+document.getElementById('fidSelector').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  fidSel = b.dataset.s;
+  document.querySelectorAll('#fidSelector button').forEach(x => x.classList.toggle('active', x === b));
+  renderFidTabla();
+});
+document.getElementById('fidSearchBox').addEventListener('input', debounce(renderFidTabla));
+document.getElementById('fidDescInformar').addEventListener('click', () => fidDescargar('informar'));
+document.getElementById('fidDescPendientes').addEventListener('click', () => fidDescargar('pendientes'));
+
 /* ============ EJECUTIVO: EXTERNA VS GARANTÍA ============ */
 let segActivo = 'EXTERNA';        // EXTERNA | GARANTÍA
 let segOrden = 'efic';            // efic (menor primero) | perdida (más hs no facturadas primero)
@@ -4559,7 +4925,7 @@ setTheme(localStorage.getItem('tablero_taller_theme') || 'dark');
     if(cached){
       RAW = JSON.parse(cached);
       buildFilterOptions();
-      NS_LIST.forEach(ns => applyFilters(ns));
+      NS_LIST.forEach(ns => applyFilters(ns)); if(currentView === 'fidelidad') renderFidelidad();
       if(updated) lastUpdated.textContent = updated + ' (guardado)';
     }
   }catch(e){}
